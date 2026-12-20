@@ -35,7 +35,7 @@ def setup_layer_shell(win: Gtk.Window) -> None:
         GtkLayerShell.Edge.LEFT,
         GtkLayerShell.Edge.RIGHT,
     ):
-        GtkLayerShell.set_anchor(win, edge, True)
+        GtkLayerShell.set_anchor(win, edge, True)  # noqa: FBT003
     GtkLayerShell.set_exclusive_zone(win, -1)
     GtkLayerShell.set_keyboard_mode(win, GtkLayerShell.KeyboardMode.ON_DEMAND)
 
