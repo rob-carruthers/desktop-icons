@@ -1,0 +1,120 @@
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gdk", "3.0")  # ty: ignore[missing-attribute]
+gi.require_version("GtkLayerShell", "0.1")  # ty: ignore[missing-attribute]
+gi.require_version("Gtk", "3.0")  # ty: ignore[missing-attribute]
+
+from gi.repository import (  # noqa: E402
+    Gdk,  # ty: ignore[missing-module-member]
+    Gio,  # ty: ignore[missing-module-member]
+    GioUnix,  # ty: ignore[missing-module-member]
+    GLib,  # ty: ignore[missing-module-member]
+    Gtk,  # ty: ignore[missing-module-member]
+    GtkLayerShell,  # ty: ignore[missing-module-member]
+    Pango,  # ty: ignore[missing-module-member]
+)
+
+TRANSPARENT_CSS = b"window { background: transparent; }"
+DESKTOP_PATH = Path.home() / "Desktop"
+ICON_SIZE = 48
+
+
+def setup_layer_shell(win: Gtk.Window) -> None:
+    """Pin the window to the background layer, covering the whole output."""
+    GtkLayerShell.init_for_window(win)  # must run before the window is realised
+    GtkLayerShell.set_layer(win, GtkLayerShell.Layer.BACKGROUND)
+    for edge in (
+        GtkLayerShell.Edge.TOP,
+        GtkLayerShell.Edge.BOTTOM,
+        GtkLayerShell.Edge.LEFT,
+        GtkLayerShell.Edge.RIGHT,
+    ):
+        GtkLayerShell.set_anchor(win, edge, True)
+    GtkLayerShell.set_exclusive_zone(win, -1)
+    GtkLayerShell.set_keyboard_mode(win, GtkLayerShell.KeyboardMode.ON_DEMAND)
+
+
+def make_transparent(win: Gtk.Window) -> None:
+    """RGBA visual plus transparent CSS so the wallpaper shows through."""
+    screen = win.get_screen()
+    win.set_visual(screen.get_rgba_visual())  # None without compositing support
+
+    provider = Gtk.CssProvider()
+    provider.load_from_data(TRANSPARENT_CSS)
+    Gtk.StyleContext.add_provider_for_screen(
+        screen,
+        provider,
+        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+    )
+
+
+def make_item(app_info: GioUnix.DesktopAppInfo) -> Gtk.Box:
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    icon = app_info.get_icon() or Gio.ThemedIcon.new("application-x-executable")
+    box_icon = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.DIALOG)
+    box_icon.set_pixel_size(ICON_SIZE)
+
+    label = Gtk.Label(label=app_info.get_name())
+    label.set_line_wrap(True)
+    label.set_max_width_chars(12)
+    label.set_justify(Gtk.Justification.CENTER)
+    label.set_ellipsize(Pango.EllipsizeMode.END)
+
+    box.add(box_icon)
+    box.add(label)
+
+    return box
+
+
+def make_grid(app_infos: list[GioUnix.DesktopAppInfo]) -> Gtk.FlowBox:
+    flowbox = Gtk.FlowBox()
+    flowbox.set_orientation(Gtk.Orientation.VERTICAL)
+    flowbox.set_max_children_per_line(2)
+    flowbox.set_halign(Gtk.Align.START)
+    flowbox.set_valign(Gtk.Align.START)
+    flowbox.set_margin_top(40)
+    flowbox.set_margin_start(8)
+    flowbox.set_activate_on_single_click(False)
+
+    for app_info in app_infos:
+        flowbox.add(make_item(app_info))
+
+    launch_ctx = Gdk.Display.get_default().get_app_launch_context()
+
+    def on_activated(_flowbox: Gtk.FlowBox, child: Gtk.FlowBoxChild) -> None:
+        # Children were added in order, so index matches app_infos
+        app_info = app_infos[child.get_index()]
+        try:
+            app_info.launch([], launch_ctx)
+        except GLib.Error as e:
+            print(f"Failed to launch {app_info.get_name()}: {e.message}")
+
+    flowbox.connect("child-activated", on_activated)
+
+    return flowbox
+
+
+def load_app_infos() -> list[GioUnix.DesktopAppInfo]:
+    app_infos = []
+    for path in DESKTOP_PATH.glob("*.desktop"):
+        app_info = GioUnix.DesktopAppInfo.new_from_filename(str(path))
+        if app_info is None or not app_info.should_show():
+            continue
+        app_infos.append(app_info)
+    return sorted(app_infos, key=lambda app_info: app_info.get_name().casefold())
+
+
+def main() -> None:
+    win = Gtk.Window()
+    win.add(make_grid(load_app_infos()))
+    setup_layer_shell(win)
+    make_transparent(win)
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    main()
