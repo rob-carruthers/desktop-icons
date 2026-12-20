@@ -24,23 +24,24 @@ CSS_FILE = Path("./style.css")
 DEFAULT_CSS = b"window { background: transparent; }"
 DESKTOP_PATH = Path.home() / "Desktop"
 ICON_SIZE = 48
+ROWS = 6
 
 logger = logging.getLogger("desktop-icons")
 logging.basicConfig()
 
 
 def setup_layer_shell(win: Gtk.Window) -> None:
-    """Pin the window to the background layer, covering the whole output."""
+    """Pin the window to the background layer, covering only the needed portion of the output."""
     GtkLayerShell.init_for_window(win)  # must run before the window is realised
     GtkLayerShell.set_layer(win, GtkLayerShell.Layer.BACKGROUND)
-    for edge in (
-        GtkLayerShell.Edge.TOP,
-        GtkLayerShell.Edge.BOTTOM,
-        GtkLayerShell.Edge.LEFT,
-        GtkLayerShell.Edge.RIGHT,
-    ):
+
+    # Set anchor to top-left of screen
+    for edge in (GtkLayerShell.Edge.TOP, GtkLayerShell.Edge.LEFT):
         GtkLayerShell.set_anchor(win, edge, True)  # noqa: FBT003
-    GtkLayerShell.set_exclusive_zone(win, -1)
+    GtkLayerShell.set_exclusive_zone(win, 0)
+
+    GtkLayerShell.set_margin(win, GtkLayerShell.Edge.TOP, 8)
+    GtkLayerShell.set_margin(win, GtkLayerShell.Edge.LEFT, 8)
     GtkLayerShell.set_keyboard_mode(win, GtkLayerShell.KeyboardMode.ON_DEMAND)
 
 
@@ -78,7 +79,8 @@ def make_item(app_info: GioUnix.DesktopAppInfo) -> Gtk.Box:
 
     label = Gtk.Label(label=app_info.get_name())
     label.set_line_wrap(True)
-    label.set_max_width_chars(12)
+    label.set_width_chars(10)
+    label.set_max_width_chars(10)
     label.set_justify(Gtk.Justification.CENTER)
     label.set_ellipsize(Pango.EllipsizeMode.END)
 
@@ -92,11 +94,8 @@ def make_grid(app_infos: list[GioUnix.DesktopAppInfo]) -> Gtk.FlowBox:
     """Make grid of double-clickable launchers."""
     flowbox = Gtk.FlowBox()
     flowbox.set_orientation(Gtk.Orientation.VERTICAL)
-    flowbox.set_max_children_per_line(2)
-    flowbox.set_halign(Gtk.Align.START)
-    flowbox.set_valign(Gtk.Align.START)
-    flowbox.set_margin_top(40)
-    flowbox.set_margin_start(8)
+    flowbox.set_min_children_per_line(ROWS)
+    flowbox.set_max_children_per_line(ROWS)
     flowbox.set_activate_on_single_click(False)
 
     for app_info in app_infos:
