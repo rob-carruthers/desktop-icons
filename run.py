@@ -25,7 +25,8 @@ DEFAULT_CSS = b"window { background: transparent; }"
 DESKTOP_PATH = Path.home() / "Desktop"
 ICON_SIZE = 48
 
-logger = logging.getLogger()
+logger = logging.getLogger("desktop-icons")
+logging.basicConfig()
 
 
 def setup_layer_shell(win: Gtk.Window) -> None:
