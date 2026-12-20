@@ -16,7 +16,9 @@ from gi.repository import (  # noqa: E402
     Pango,  # ty: ignore[missing-module-member]
 )
 
-TRANSPARENT_CSS = b"window { background: transparent; }"
+# TODO: don't harcode this
+CSS_FILE = Path("./style.css")
+DEFAULT_CSS = b"window { background: transparent; }"
 DESKTOP_PATH = Path.home() / "Desktop"
 ICON_SIZE = 48
 
@@ -36,18 +38,29 @@ def setup_layer_shell(win: Gtk.Window) -> None:
     GtkLayerShell.set_keyboard_mode(win, GtkLayerShell.KeyboardMode.ON_DEMAND)
 
 
-def make_transparent(win: Gtk.Window) -> None:
-    """RGBA visual plus transparent CSS so the wallpaper shows through."""
+def apply_css(win: Gtk.Window) -> None:
+    """Make the window transparent, then layer default and user styling."""
     screen = win.get_screen()
     win.set_visual(screen.get_rgba_visual())  # None without compositing support
 
-    provider = Gtk.CssProvider()
-    provider.load_from_data(TRANSPARENT_CSS)
+    defaults = Gtk.CssProvider()
+    defaults.load_from_data(DEFAULT_CSS)
     Gtk.StyleContext.add_provider_for_screen(
         screen,
-        provider,
+        defaults,
         Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
     )
+
+    if not CSS_FILE.exists():
+        return
+
+    user = Gtk.CssProvider()
+    try:
+        user.load_from_path(str(CSS_FILE))
+    except GLib.Error as e:
+        print(f"Ignoring {CSS_FILE}: {e.message}")
+        return
+    Gtk.StyleContext.add_provider_for_screen(screen, user, Gtk.STYLE_PROVIDER_PRIORITY_USER)
 
 
 def make_item(app_info: GioUnix.DesktopAppInfo) -> Gtk.Box:
@@ -110,7 +123,7 @@ def main() -> None:
     win = Gtk.Window()
     win.add(make_grid(load_app_infos()))
     setup_layer_shell(win)
-    make_transparent(win)
+    apply_css(win)
     win.connect("destroy", Gtk.main_quit)
     win.show_all()
     Gtk.main()
