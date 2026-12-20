@@ -1,3 +1,5 @@
+"""Simple desktop icons/launchers."""
+
 from pathlib import Path
 
 import gi
@@ -64,6 +66,7 @@ def apply_css(win: Gtk.Window) -> None:
 
 
 def make_item(app_info: GioUnix.DesktopAppInfo) -> Gtk.Box:
+    """Make a launcher item from an app info."""
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     icon = app_info.get_icon() or Gio.ThemedIcon.new("application-x-executable")
     box_icon = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.DIALOG)
@@ -82,6 +85,7 @@ def make_item(app_info: GioUnix.DesktopAppInfo) -> Gtk.Box:
 
 
 def make_grid(app_infos: list[GioUnix.DesktopAppInfo]) -> Gtk.FlowBox:
+    """Make grid of double-clickable launchers."""
     flowbox = Gtk.FlowBox()
     flowbox.set_orientation(Gtk.Orientation.VERTICAL)
     flowbox.set_max_children_per_line(2)
@@ -97,7 +101,6 @@ def make_grid(app_infos: list[GioUnix.DesktopAppInfo]) -> Gtk.FlowBox:
     launch_ctx = Gdk.Display.get_default().get_app_launch_context()
 
     def on_activated(_flowbox: Gtk.FlowBox, child: Gtk.FlowBoxChild) -> None:
-        # Children were added in order, so index matches app_infos
         app_info = app_infos[child.get_index()]
         try:
             app_info.launch([], launch_ctx)
@@ -110,6 +113,7 @@ def make_grid(app_infos: list[GioUnix.DesktopAppInfo]) -> Gtk.FlowBox:
 
 
 def load_app_infos() -> list[GioUnix.DesktopAppInfo]:
+    """Load app info data from desktop icons."""
     app_infos = []
     for path in DESKTOP_PATH.glob("*.desktop"):
         app_info = GioUnix.DesktopAppInfo.new_from_filename(str(path))
@@ -120,6 +124,7 @@ def load_app_infos() -> list[GioUnix.DesktopAppInfo]:
 
 
 def main() -> None:
+    """Set up the window, create icons, set up layer shell, and launch."""
     win = Gtk.Window()
     win.add(make_grid(load_app_infos()))
     setup_layer_shell(win)
