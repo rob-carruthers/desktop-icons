@@ -1,5 +1,6 @@
 """Simple desktop icons/launchers."""
 
+import logging
 from pathlib import Path
 
 import gi
@@ -23,6 +24,8 @@ CSS_FILE = Path("./style.css")
 DEFAULT_CSS = b"window { background: transparent; }"
 DESKTOP_PATH = Path.home() / "Desktop"
 ICON_SIZE = 48
+
+logger = logging.getLogger()
 
 
 def setup_layer_shell(win: Gtk.Window) -> None:
@@ -60,7 +63,7 @@ def apply_css(win: Gtk.Window) -> None:
     try:
         user.load_from_path(str(CSS_FILE))
     except GLib.Error as e:
-        print(f"Ignoring {CSS_FILE}: {e.message}")
+        logger.warning("Ignoring %s: %s", CSS_FILE, e.message)
         return
     Gtk.StyleContext.add_provider_for_screen(screen, user, Gtk.STYLE_PROVIDER_PRIORITY_USER)
 
@@ -105,7 +108,7 @@ def make_grid(app_infos: list[GioUnix.DesktopAppInfo]) -> Gtk.FlowBox:
         try:
             app_info.launch([], launch_ctx)
         except GLib.Error as e:
-            print(f"Failed to launch {app_info.get_name()}: {e.message}")
+            logger.warning("Failed to launch %s: %s", app_info.get_name(), e.message)
 
     flowbox.connect("child-activated", on_activated)
 
