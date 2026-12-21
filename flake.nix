@@ -10,6 +10,10 @@
       pkgs = import nixpkgs { inherit system; };
     in
     {
+      overlays.default = final: _prev: {
+        desktop-icons = final.callPackage ./package.nix { };
+      };
+
       packages.${system}.default = pkgs.callPackage ./package.nix { };
 
       apps.${system}.default = {
