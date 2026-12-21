@@ -11,12 +11,17 @@ dependencies = [
   "PyGObject",
 ]
 
+[project.optional-dependencies]
+dev = [
+  "PyGObject-stubs",
+]
+
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv]
-package = false
+config-settings-package = { pygobject-stubs = { config = "Gtk3,Gdk3" } }
 
 [project.scripts]
 desktop-icons = "desktop_icons:main"
@@ -30,3 +35,4 @@ ignore = ["CPY"]
 
 [tool.ty.environment]
 python = "./.venv/bin/python"
+extra-paths = ["./typings"]

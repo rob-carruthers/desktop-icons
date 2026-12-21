@@ -5,18 +5,18 @@ from pathlib import Path
 
 import gi
 
-gi.require_version("Gdk", "3.0")  # ty: ignore[missing-attribute]
-gi.require_version("GtkLayerShell", "0.1")  # ty: ignore[missing-attribute]
-gi.require_version("Gtk", "3.0")  # ty: ignore[missing-attribute]
+gi.require_version("Gdk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+gi.require_version("Gtk", "3.0")
 
 from gi.repository import (  # noqa: E402
-    Gdk,  # ty: ignore[missing-module-member]
-    Gio,  # ty: ignore[missing-module-member]
-    GioUnix,  # ty: ignore[missing-module-member]
-    GLib,  # ty: ignore[missing-module-member]
-    Gtk,  # ty: ignore[missing-module-member]
-    GtkLayerShell,  # ty: ignore[missing-module-member]
-    Pango,  # ty: ignore[missing-module-member]
+    Gdk,
+    Gio,
+    GioUnix,
+    GLib,
+    Gtk,
+    GtkLayerShell,
+    Pango,
 )
 
 # TODO: don't harcode this
