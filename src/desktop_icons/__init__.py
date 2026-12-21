@@ -19,10 +19,9 @@ from gi.repository import (  # noqa: E402
     Pango,
 )
 
-# TODO: don't harcode this
-CSS_FILE = Path("./style.css")
 DEFAULT_CSS = b"window { background: transparent; }"
 DESKTOP_PATH = Path.home() / "Desktop"
+CSS_FILE = DESKTOP_PATH / ".style.css"
 ICON_SIZE = 48
 ROWS = 6
 
