@@ -10,6 +10,13 @@
       pkgs = import nixpkgs { inherit system; };
     in
     {
+      packages.${system}.default = pkgs.callPackage ./package.nix { };
+
+      apps.${system}.default = {
+        type = "app";
+        program = "${self.packages.${system}.default}/bin/desktop-icons";
+      };
+
       devShells.${system}.default = pkgs.mkShell {
         nativeBuildInputs = [ pkgs.pkg-config pkgs.gobject-introspection pkgs.python3 ];
         buildInputs = [

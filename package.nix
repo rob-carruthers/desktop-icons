@@ -1,6 +1,6 @@
 {
   lib,
-  python314Packages,
+  python3Packages,
   wrapGAppsHook3,
   gobject-introspection,
   gtk3,
@@ -11,14 +11,14 @@
   hicolor-icon-theme,
 }:
 
-python314Packages.buildPythonApplication {
+python3Packages.buildPythonApplication {
   pname = "desktop-icons";
   version = (lib.importTOML ./pyproject.toml).project.version;
   pyproject = true;
   src = ./.;
 
-  build-system = [ python314Packages.uv-build ];
-  dependencies = [ python314Packages.pygobject3 ];
+  build-system = [ python3Packages.uv-build ];
+  dependencies = [ python3Packages.pygobject3 ];
 
   nativeBuildInputs = [
     wrapGAppsHook3
