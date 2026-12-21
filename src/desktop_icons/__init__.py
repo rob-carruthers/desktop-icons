@@ -101,7 +101,11 @@ def make_grid(app_infos: list[GioUnix.DesktopAppInfo]) -> Gtk.FlowBox:
     for app_info in app_infos:
         flowbox.add(make_item(app_info))
 
-    launch_ctx = Gdk.Display.get_default().get_app_launch_context()
+    display = Gdk.Display.get_default()
+    if display is None:
+        raise TypeError
+
+    launch_ctx = display.get_app_launch_context()
 
     def on_activated(_flowbox: Gtk.FlowBox, child: Gtk.FlowBoxChild) -> None:
         app_info = app_infos[child.get_index()]
